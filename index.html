@@ -808,6 +808,18 @@
     padding-right:40px;
     background-position:right 14px center;
   }
+  .pw-wrap{position:relative;}
+  .pw-wrap .text-input{padding-right:48px;}
+  body.login-mode #loginView .pw-wrap .text-input{padding-right:48px;}
+  .pw-wrap input::-ms-reveal,.pw-wrap input::-ms-clear{display:none;}
+  .pw-toggle{
+    position:absolute;right:0;top:0;bottom:0;width:46px;
+    display:flex;align-items:center;justify-content:center;
+    border:0;background:transparent;color:#5b6877;cursor:pointer;padding:0;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .pw-toggle:hover{color:#1f4e79;}
+  .pw-toggle .hidden{display:none;}
   body.login-mode #loginView .text-input:focus{
     border-color:#1f4e79;
     box-shadow:0 0 0 3px rgba(31,78,121,.15);
@@ -2662,7 +2674,13 @@
       </div>
       <div class="field">
         <label for="passInput">Password</label>
-        <input type="password" id="passInput" class="text-input" placeholder="Password" autocomplete="current-password" />
+        <div class="pw-wrap">
+          <input type="password" id="passInput" class="text-input" placeholder="Password" autocomplete="current-password" />
+          <button type="button" id="pwToggle" class="pw-toggle" aria-label="Mostra password" aria-pressed="false">
+            <svg class="pw-eye" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>
+            <svg class="pw-eye-off hidden" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.9 10.9 0 0 1 12 19c-7 0-11-7-11-7a19.8 19.8 0 0 1 5.06-5.94"/><path d="M9.9 4.24A10.9 10.9 0 0 1 12 4c7 0 11 7 11 7a19.8 19.8 0 0 1-3.17 4.19"/><path d="M14.12 14.12A3 3 0 1 1 9.88 9.88"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+          </button>
+        </div>
       </div>
       <div class="field hidden" id="campoAzienda">
         <label for="selAzienda">Azienda</label>
@@ -3065,19 +3083,19 @@
         <label for="cuf-ragione">Ragione Sociale</label>
         <input type="text" id="cuf-ragione" readonly>
         <label for="cuf-indirizzo">Indirizzo</label>
-        <input type="text" id="cuf-indirizzo">
+        <input type="text" id="cuf-indirizzo" readonly>
         <label for="cuf-citta">Città</label>
-        <input type="text" id="cuf-citta">
+        <input type="text" id="cuf-citta" readonly>
         <label for="cuf-provincia">Provincia</label>
-        <input type="text" id="cuf-provincia">
+        <input type="text" id="cuf-provincia" readonly>
         <label for="cuf-mail">Mail</label>
-        <input type="text" id="cuf-mail">
+        <input type="text" id="cuf-mail" readonly>
         <label class="cu-check"><input type="checkbox" id="cuf-autsp"> Autorizzazione Spedizione Fatture via Email</label>
         <label for="cuf-cellu">Cellulare</label>
-        <input type="text" id="cuf-cellu">
+        <input type="text" id="cuf-cellu" readonly>
         <label class="cu-check"><input type="checkbox" id="cuf-aucell1"> Autorizzazione invio comunicazioni con Whatsapp</label>
         <label for="cuf-l2pec">PEC Comunicazioni ordinarie</label>
-        <input type="text" id="cuf-l2pec">
+        <input type="text" id="cuf-l2pec" readonly>
         <label class="cu-check"><input type="checkbox" id="cuf-aupec"> Autorizzazione Spedizione PEC</label>
       <div class="cu-errore hidden" id="cu-errore-auth" role="alert">Non possono essere selezionate contemporaneamente sia l'autorizzazione all'invio tramite mail che l'autorizzazione all'invio tramite PEC</div>
       <div class="cu-firma hidden" id="cu-firma-box">
@@ -4142,6 +4160,7 @@
   }
 
   async function doLogin(){
+    pwNascondi();
     const user = userInput.value.trim();
     const pass = passInput.value;
 
@@ -4224,6 +4243,26 @@
       setLoginBusy(false);
     }
   }
+
+  // Occhio sulla password: mostra/nasconde il testo. pointerdown/mousedown non tolgono il fuoco
+  // dal campo (la tastiera resta aperta e il blur, che avvia l'estrazione aziende, non scatta).
+  const pwToggle = document.getElementById("pwToggle");
+  function pwNascondi(){
+    passInput.type = "password";
+    pwToggle.setAttribute("aria-label", "Mostra password");
+    pwToggle.setAttribute("aria-pressed", "false");
+    pwToggle.querySelector(".pw-eye").classList.remove("hidden");
+    pwToggle.querySelector(".pw-eye-off").classList.add("hidden");
+  }
+  function pwMostra(){
+    passInput.type = "text";
+    pwToggle.setAttribute("aria-label", "Nascondi password");
+    pwToggle.setAttribute("aria-pressed", "true");
+    pwToggle.querySelector(".pw-eye").classList.add("hidden");
+    pwToggle.querySelector(".pw-eye-off").classList.remove("hidden");
+  }
+  ["pointerdown","mousedown"].forEach((ev) => pwToggle.addEventListener(ev, (e) => e.preventDefault()));
+  pwToggle.addEventListener("click", () => { passInput.type === "password" ? pwMostra() : pwNascondi(); });
 
   loginBtn.addEventListener("click", doLogin);
   passInput.addEventListener("keydown", (e) => { if (e.key === "Enter") doLogin(); });
@@ -4697,7 +4736,6 @@
     const l2pecVal = cuGetField(data, ['PEC Comunicazioni ordinarie']);
     const l2pecEl = document.getElementById("cuf-l2pec");
     l2pecEl.value = l2pecVal;
-    l2pecEl.readOnly = l2pecVal !== ""; // modificabile solo se arriva vuota dal JSON
     document.getElementById("cuf-aupec").checked   = cuGetField(data, ['Autorizzazione Spedizione PEC']).trim().toUpperCase() === "Y";
     // Stato iniziale delle autorizzazioni: la firma serve se una spunta viene modificata
     cuAuthIniziali = {
@@ -4912,8 +4950,8 @@
   }
 
   // Il pulsante "Aggiorna anagrafica" è attivo solo se: non c'è il conflitto mail/PEC, non c'è una
-  // chiamata in corso e, quando il riquadro della firma è visibile (cioè è cambiata un'autorizzazione,
-  // la Mail, il Cellulare o la PEC), la firma è stata inserita.
+  // chiamata in corso e, quando il riquadro della firma è visibile (cioè è cambiata un'autorizzazione),
+  // la firma è stata inserita.
   function cuControllaAutorizzazioni(){
     const conflitto = cuConflittoAutorizzazioni();
     document.getElementById("cu-errore-auth").classList.toggle("hidden", !conflitto);
@@ -4946,9 +4984,9 @@
            ora.l2pec !== cuContattiIniziali.l2pec;
   }
 
-  // La firma serve se è cambiata almeno un'autorizzazione OPPURE la Mail, il Cellulare o la PEC
+  // La firma serve se è cambiata almeno un'autorizzazione (gli altri campi sono in sola lettura)
   function cuAggiornaFirma(){
-    const serve = cuAutorizzazioniModificate() || cuContattiModificati();
+    const serve = cuAutorizzazioniModificate();
     const eraVisibile = !cuFirmaBox.classList.contains("hidden");
     cuFirmaBox.classList.toggle("hidden", !serve);
     if (serve) cuFirmaDimensiona();
@@ -4959,11 +4997,6 @@
   ["cuf-autsp", "cuf-aucell1", "cuf-aupec"].forEach((id) =>
     document.getElementById(id).addEventListener("change", cuAggiornaFirma)
   );
-  // i campi di testo: "input" perché il riquadro compaia mentre si scrive
-  ["cuf-mail", "cuf-cellu", "cuf-l2pec"].forEach((id) => {
-    document.getElementById(id).addEventListener("input", cuAggiornaFirma);
-    document.getElementById(id).addEventListener("change", cuAggiornaFirma);
-  });
   ["cuf-autsp", "cuf-aupec"].forEach((id) =>
     document.getElementById(id).addEventListener("change", cuControllaAutorizzazioni)
   );
@@ -5110,6 +5143,7 @@
     batchDbgReset();   // chiamata e risposta del batch non passano a un'altra sessione
     userInput.value = "";
     passInput.value = "";
+    pwNascondi();
     hideLoginError();
     handleFileSelected(null);
     descrizioneInput.value = "";
