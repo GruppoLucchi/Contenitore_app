@@ -692,10 +692,10 @@
   :is(#risctabelleView,#cliforupdateView,#timbratureView,#pianoView,#infoView) .rt-mic.rec{ background:var(--accento); color:#fff; border-color:var(--accento); animation:rt-pulse 1s infinite; }
   :is(#risctabelleView,#cliforupdateView,#timbratureView,#pianoView,#infoView) .rt-mic[hidden]{ display:none; }
   @keyframes rt-pulse{ 0%,100%{opacity:1} 50%{opacity:.5} }
-  :is(#risctabelleView,#cliforupdateView,#timbratureView,#pianoView,#infoView) .rt-head{ display:grid; grid-template-columns:1fr 1fr 1.6fr; gap:10px; padding:10px 16px; font-size:11px; font-weight:700; color:var(--testo-secondario); text-transform:uppercase; letter-spacing:.03em; background:var(--grigio-bg); border-bottom:1px solid var(--grigio-bordo); }
+  :is(#risctabelleView,#cliforupdateView,#timbratureView,#pianoView,#infoView) .rt-head{ display:grid; grid-template-columns:.6fr .9fr .9fr 1.5fr; gap:10px; padding:10px 16px; font-size:11px; font-weight:700; color:var(--testo-secondario); text-transform:uppercase; letter-spacing:.03em; background:var(--grigio-bg); border-bottom:1px solid var(--grigio-bordo); }
   :is(#risctabelleView,#cliforupdateView,#timbratureView,#pianoView,#infoView) .rt-scroll{ max-height:min(300px,55vh); overflow-y:auto; }
   .tb-welcome{ flex:1 1 auto; min-width:0; text-align:left; font-size:13px; font-weight:600; color:rgba(255,255,255,0.92); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  :is(#risctabelleView,#cliforupdateView,#timbratureView,#pianoView,#infoView) .rt-row{ display:grid; grid-template-columns:1fr 1fr 1.6fr; gap:10px; padding:14px 16px; border-bottom:1px solid var(--grigio-bordo); cursor:pointer; background:var(--bianco); font-size:13px; align-items:center; }
+  :is(#risctabelleView,#cliforupdateView,#timbratureView,#pianoView,#infoView) .rt-row{ display:grid; grid-template-columns:.6fr .9fr .9fr 1.5fr; gap:10px; padding:14px 16px; border-bottom:1px solid var(--grigio-bordo); cursor:pointer; background:var(--bianco); font-size:13px; align-items:center; }
   :is(#risctabelleView,#cliforupdateView,#timbratureView,#pianoView,#infoView) .rt-row span{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0; }
   :is(#risctabelleView,#cliforupdateView,#timbratureView,#pianoView,#infoView) .rt-row:active{ background:var(--grigio-bg); }
   :is(#risctabelleView,#cliforupdateView,#timbratureView,#pianoView,#infoView) .rt-row.sel{ background:var(--accento-chiaro); border-left:4px solid var(--accento); padding-left:12px; }
@@ -716,8 +716,8 @@
   .rt-panel.show{ display:block; }
   :is(#risctabelleView,#cliforupdateView,#timbratureView,#pianoView,#infoView) .rt-toast{ position:fixed; left:50%; bottom:84px; transform:translateX(-50%) translateY(10px); background:var(--testo); color:#fff; padding:11px 18px; border-radius:20px; font-size:13px; opacity:0; pointer-events:none; transition:opacity .2s, transform .2s; z-index:30; max-width:90%; text-align:center; }
   :is(#risctabelleView,#cliforupdateView,#timbratureView,#pianoView,#infoView) .rt-toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
-  #cliforupdateView .rt-head{ grid-template-columns:1fr 1.8fr; }
-  #cliforupdateView .rt-row{ grid-template-columns:1fr 1.8fr; }
+  #cliforupdateView .rt-head{ grid-template-columns:.6fr 1fr 1.8fr; }
+  #cliforupdateView .rt-row{ grid-template-columns:.6fr 1fr 1.8fr; }
   #cliforupdateView .cu-form{ padding:14px 16px; display:flex; flex-direction:column; max-height:min(58vh,520px); overflow-y:auto; }
   #cliforupdateView .cu-form label{ font-size:12px; font-weight:600; color:var(--testo-secondario); margin:12px 0 4px; }
   #cliforupdateView .cu-form label.cu-check{ display:flex; align-items:center; gap:10px; margin:14px 0 2px; font-size:13px; color:var(--testo); }
@@ -1963,8 +1963,22 @@
   /* ===== TIMBRATURE =====
      Regole di base condivise con le altre viste (:is(...)); lo stile nuovo (stile G) è nel blocco
      "AGGIORNAMENTO CLIENTI e TIMBRATURE nello stile G", più sotto. */
-  #timbratureView .rt-head{ grid-template-columns:1fr 1.8fr; }
-  #timbratureView .rt-row{ grid-template-columns:1fr 1.8fr; }
+  #timbratureView .rt-head{ grid-template-columns:.6fr 1fr 1.8fr; }
+  #timbratureView .rt-row{ grid-template-columns:.6fr 1fr 1.8fr; }
+  /* Colonna AUA larga e meno spazio tra le colonne negli elenchi clienti (Riscossione, Piani, Aggiornamento, Timbrature) */
+  /* Riscossione con estrazione dati e Piani di rientro: colonne a misura di 10 caratteri (AUA, Conto, Cliente), codici a 11 px,
+     margini laterali 9 px; il resto dello spazio va alla Ragione sociale (13 px come prima) */
+  :is(#risctabelleView,#pianoView) :is(.rt-head,.rt-row){ grid-template-columns:10ch 10.8ch 10ch minmax(0,1fr); gap:5px; }
+  /* Se nessun cliente ha più di un conto la colonna Conto non si mostra e il suo spazio va alla Ragione sociale */
+  :is(#risctabelleView,#pianoView).senza-conto :is(.rt-head,.rt-row){ grid-template-columns:10ch 10ch minmax(0,1fr); }
+  :is(#risctabelleView,#pianoView).senza-conto :is(.rt-head,.rt-row) > span:nth-child(2){ display:none; }
+  body.risctabelle-mode :is(#risctabelleView,#pianoView) .rt-row{ font-size:11px; }
+  body.risctabelle-mode :is(#risctabelleView,#pianoView) .rt-row .rag{ font-size:13px; }
+  body.risctabelle-mode :is(#risctabelleView,#pianoView) .rt-head{ font-size:11px; letter-spacing:0; font-weight:400; }   /* 11 px = base delle colonne in ch, come le righe */
+  body.risctabelle-mode :is(#risctabelleView,#pianoView) .rt-head span{ font-size:10.5px; letter-spacing:.2px; font-weight:700; }
+  body.risctabelle-mode :is(#risctabelleView,#pianoView) :is(.rt-head,.rt-row,.rt-row.sel){ padding-left:9px; padding-right:9px; }
+  :is(#cliforupdateView,#timbratureView) :is(.rt-head,.rt-row){ grid-template-columns:1.1fr 1fr 1.6fr; gap:6px; }
+  :is(#risctabelleView,#cliforupdateView,#timbratureView,#pianoView) .rt-head span{ min-width:0; overflow:hidden; text-overflow:ellipsis; }
   #timbratureView .tim-header h1{ text-align:center; }
   #timbratureView .tim-body{ padding:16px; display:flex; flex-direction:column; background:var(--bianco); }
   #timbratureView .tim-dataora{ text-align:center; font-size:20px; font-weight:700; color:var(--blu); font-variant-numeric:tabular-nums; margin-bottom:14px; }
@@ -3024,6 +3038,7 @@
       </button>
     </div>
     <div class="rt-head">
+      <span>AUA</span>
       <span>Conto</span>
       <span>Cliente</span>
       <span>Ragione sociale</span>
@@ -3057,6 +3072,7 @@
       </button>
     </div>
     <div class="rt-head">
+      <span>AUA</span>
       <span>Cliente</span>
       <span>Ragione sociale</span>
     </div>
@@ -3153,6 +3169,7 @@
       </button>
     </div>
     <div class="rt-head">
+      <span>AUA</span>
       <span>Cliente</span>
       <span>Ragione sociale</span>
     </div>
@@ -3207,6 +3224,7 @@
       </button>
     </div>
     <div class="rt-head">
+      <span>AUA</span>
       <span>Conto</span>
       <span>Cliente</span>
       <span>Ragione sociale</span>
@@ -4302,20 +4320,36 @@
 </soap:Envelope>`;
   }
 
+  // Colonna Conto: si mostra solo se almeno un cliente compare con più di un conto nell'elenco ricevuto
+  // (si valuta sull'intero elenco, non su quello filtrato, così le colonne non saltano mentre si scrive).
+  // Il conto resta comunque nei dati e viene inviato come prima (p_conto).
+  function contoDaMostrare(items){
+    const visti = new Map();
+    for (const it of items){
+      const k = it.A19CLIEN;
+      if (!visti.has(k)) visti.set(k, it.G20GEACC);
+      else if (visti.get(k) !== it.G20GEACC) return true;
+    }
+    return false;
+  }
+
   function parseRiscTabelle(xmlText){
     const doc = new DOMParser().parseFromString(deepDecode(xmlText), "text/xml");
     return findAllByLocalName(doc, "item").map((it) => ({
       A19CODE:  textOf(findByLocalName(it, "A19CODE")),
       G20GEACC: textOf(findByLocalName(it, "G20GEACC")),
       A19CLIEN: textOf(findByLocalName(it, "A19CLIEN")),
-      G19DESC:  textOf(findByLocalName(it, "G19DESC"))
+      G19DESC:  textOf(findByLocalName(it, "G19DESC")),
+      G19SHDES: textOf(findByLocalName(it, "G19SHDES"))
     }));
   }
 
   function renderRiscTabelle(){
+    risctabelleView.classList.toggle("senza-conto", !contoDaMostrare(riscItems));
     const q = (rtCerca.value || "").trim().toLowerCase();
     const filtrati = riscItems.filter((it) =>
       !q ||
+      String(it.G19SHDES || "").toLowerCase().includes(q) ||
       String(it.A19CLIEN || "").toLowerCase().includes(q) ||
       String(it.G19DESC || "").toLowerCase().includes(q)
     );
@@ -4327,6 +4361,7 @@
       const idx = riscItems.indexOf(it);
       const sel = idx === riscSelIndex ? " sel" : "";
       return `<div class="rt-row${sel}" data-idx="${idx}">` +
+        `<span class="aua">${escapeXml(it.G19SHDES)}</span>` +
         `<span class="conto">${escapeXml(it.G20GEACC)}</span>` +
         `<span>${escapeXml(it.A19CLIEN)}</span>` +
         `<span class="rag">${escapeXml(it.G19DESC)}</span>` +
@@ -4580,7 +4615,8 @@
     return findAllByLocalName(doc, "item").map((it) => ({
       A19CODE:  textOf(findByLocalName(it, "A19CODE")),
       A19CLIEN: textOf(findByLocalName(it, "A19CLIEN")),
-      G19DESC:  textOf(findByLocalName(it, "G19DESC"))
+      G19DESC:  textOf(findByLocalName(it, "G19DESC")),
+      G19SHDES: textOf(findByLocalName(it, "G19SHDES"))
     }));
   }
 
@@ -4588,6 +4624,7 @@
     const q = (cuCerca.value || "").trim().toLowerCase();
     const filtrati = cliItems.filter((it) =>
       !q ||
+      String(it.G19SHDES || "").toLowerCase().includes(q) ||
       String(it.A19CLIEN || "").toLowerCase().includes(q) ||
       String(it.G19DESC || "").toLowerCase().includes(q)
     );
@@ -4599,6 +4636,7 @@
       const idx = cliItems.indexOf(it);
       const sel = idx === cliSelIndex ? " sel" : "";
       return `<div class="rt-row${sel}" data-idx="${idx}">` +
+        `<span class="aua">${escapeXml(it.G19SHDES)}</span>` +
         `<span class="conto">${escapeXml(it.A19CLIEN)}</span>` +   // codice cliente: blu e grassetto, come il Conto di Piani di rientro
         `<span class="rag">${escapeXml(it.G19DESC)}</span>` +
       `</div>`;
@@ -5549,6 +5587,7 @@
     const q = (timCerca.value || "").trim().toLowerCase();
     const filtrati = timItems.filter((it) =>
       !q ||
+      String(it.G19SHDES || "").toLowerCase().includes(q) ||
       String(it.A19CLIEN || "").toLowerCase().includes(q) ||
       String(it.G19DESC || "").toLowerCase().includes(q)
     );
@@ -5559,6 +5598,7 @@
     timLista.innerHTML = filtrati.map((it) => {
       const idx = timItems.indexOf(it);
       return `<div class="rt-row" data-idx="${idx}">` +
+        `<span class="aua">${escapeXml(it.G19SHDES)}</span>` +
         `<span class="conto">${escapeXml(it.A19CLIEN)}</span>` +   // codice cliente: blu e grassetto, come il Conto di Piani di rientro
         `<span class="rag">${escapeXml(it.G19DESC)}</span>` +
       `</div>`;
@@ -5975,9 +6015,11 @@
 
   // ---- Pagina 1: elenco clienti (come RISCTABELLE) ----
   function renderPiano(){
+    pianoView.classList.toggle("senza-conto", !contoDaMostrare(piItems));
     const q = (piCerca.value || "").trim().toLowerCase();
     const filtrati = piItems.filter((it) =>
       !q ||
+      String(it.G19SHDES || "").toLowerCase().includes(q) ||
       String(it.A19CLIEN || "").toLowerCase().includes(q) ||
       String(it.G19DESC || "").toLowerCase().includes(q)
     );
@@ -5989,6 +6031,7 @@
       const idx = piItems.indexOf(it);
       const sel = idx === piSelIndex ? " sel" : "";
       return `<div class="rt-row${sel}" data-idx="${idx}">` +
+        `<span class="aua">${escapeXml(it.G19SHDES)}</span>` +
         `<span class="conto">${escapeXml(it.G20GEACC)}</span>` +
         `<span>${escapeXml(it.A19CLIEN)}</span>` +
         `<span class="rag">${escapeXml(it.G19DESC)}</span>` +
